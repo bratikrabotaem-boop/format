@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Конвертер CSV данных</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+        h2 { margin-bottom: 10px; }
+        .container {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            height: 80%;
+            max-width: 1200px;
+        }
+        .box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        textarea {
+            width: 100%;
+            height: 100%;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            resize: none;
+            font-family: monospace; /* Чтобы цифры стояли ровно */
+            font-size: 14px;
+        }
+        label { font-weight: bold; margin-bottom: 5px; }
+        .controls {
+            margin: 20px 0;
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.2s;
+        }
+        button:hover { background-color: #0056b3; }
+        button.copy-btn { background-color: #28a745; }
+        button.copy-btn:hover { background-color: #1e7e34; }
+    </style>
+</head>
+<body>
+
+    <h2>Конвертер формата данных</h2>
+    <p>Вставьте исходный текст слева, нажмите "Конвертировать", результат появится справа.</p>
+
+    <div class="controls">
+        <button onclick="convertText()">Конвертировать</button>
+        <button class="copy-btn" onclick="copyResult()">Копировать результат</button>
+    </div>
+
+    <div class="container">
+        <div class="box">
+            <label for="input">Исходные данные (Tab/Space separated):</label>
+            <textarea id="input" placeholder="2025-12-18 06:00:00	86440.90	86660.61..."></textarea>
+        </div>
+        <div class="box">
+            <label for="output">Результат (CSV):</label>
+            <textarea id="output" placeholder="Результат появится здесь..."></textarea>
+        </div>
+    </div>
+
+    <script>
+        function convertText() {
+            const inputField = document.getElementById('input');
+            const outputField = document.getElementById('output');
+            
+            // Получаем текст и разбиваем на строки
+            const lines = inputField.value.trim().split('\n');
+            
+            const result = lines.map(line => {
+                // Убираем пробелы по краям
+                const cleanLine = line.trim();
+                
+                if (!cleanLine) return ''; // Пропускаем пустые строки
+
+                // Разбиваем строку по любым пробельным символам (табы или пробелы)
+                // Регулярное выражение /\s+/ означает "один или более пробелов/табов"
+                const parts = cleanLine.split(/\s+/);
+
+                // Если строка слишком короткая (меньше 2 элементов), возвращаем как есть или игнорируем
+                if (parts.length < 2) return cleanLine;
+
+                // parts[0] - Дата
+                // parts[1] - Время
+                // Остальные элементы - Числа
+                
+                // Формируем нужную строку: "Дата Время" + "," + остальные через запятую
+                const dateTime = `${parts[0]} ${parts[1]}`;
+                const values = parts.slice(2).join(',');
+
+                return `${dateTime},${values}`;
+            }).join('\n'); // Собираем обратно в текст
+
+            outputField.value = result;
+        }
+
+        function copyResult() {
+            const outputField = document.getElementById('output');
+            outputField.select();
+            outputField.setSelectionRange(0, 99999); // Для мобильных устройств
+            navigator.clipboard.writeText(outputField.value).then(() => {
+                alert("Результат скопирован в буфер обмена!");
+            });
+        }
+    </script>
+
+</body>
+</html>
